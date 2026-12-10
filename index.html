@@ -145,6 +145,55 @@ if(location.hash.startsWith('#join-')){joinCode=location.hash.slice(6).toUpperCa
 const dr=ls.g('draft');if(dr){try{draft=fixCfg(JSON.parse(dr))}catch(e){}}
 render(1);
 const lim=setTimeout(()=>{},10000);
+</script>
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://gstatic.com";
+  import { getAuth, signInAnonymously } from "https://gstatic.com";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDDcrdoucjnYIbht-KOl-LA8UPIf5mEGIk",
+    authDomain: "https://firebaseapp.com",
+    projectId: "class-room-cb283",
+    storageBucket: "class-room-cb283.firebasestorage.app",
+    messagingSenderId: "93791240182",
+    appId: "1:93791240182:web:2e307fc41fa4a495e511d7",
+    measurementId: "G-RVMTLPHV7H"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const rawDb = getFirestore(app);
+  const auth = getAuth(app);
+
+  // แปลงคำสั่ง Firestore ให้เข้ากับโค้ดบรรทัด 148-152 ของเว็บคุณ
+  const compatDb = {
+    collection: (colName) => ({
+      onSnapshot: (onNext, onErr) => onSnapshot(collection(rawDb, colName), onNext, onErr),
+      doc: (id) => ({
+        set: (data) => setDoc(doc(rawDb, colName, id), data, { merge: true }),
+        delete: () => deleteDoc(doc(rawDb, colName, id))
+      })
+    }),
+    doc: (path) => {
+      const [colName, docId] = path.split('/');
+      return {
+        onSnapshot: (onNext, onErr) => onSnapshot(doc(rawDb, colName, docId), onNext, onErr),
+        set: (data) => setDoc(doc(rawDb, colName, docId), data, { merge: true })
+      };
+    }
+  };
+
+  window.claude = {
+    use: async (type) => {
+      if (type === 'db') return compatDb;
+      if (type === 'user') {
+        const res = await signInAnonymously(auth);
+        return { id: res.user.uid, canEdit: async () => true };
+      }
+    }
+  };
+</script>
+<script>
 if(window.claude&&claude.use)Promise.all([claude.use('db'),claude.use('user')]).then(async([d,u])=>{clearTimeout(lim);if(!d)return;db=d;if(u){try{adm=!!(await u.canEdit())}catch(e){}}
 $('#mode').textContent='เชื่อมต่อฐานข้อมูลแล้ว: ข้อมูลใช้ร่วมกันหลายเครื่อง';$('#mode').className='ok';
 COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(x=>({...x.data(),id:x.id}));render()},e=>toast('อ่านข้อมูล '+c+' ไม่ได้: '+(e.code||''))));
