@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://gstatic.com"></script>
+<script src="https://gstatic.com"></script>
 <style>
 :root{--bg:#f3f5fb;--cd:#fff;--tx:#1d2240;--mu:#6b7194;--bd:#e2e6f3;--pri:#5b5fe8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#12142a;--cd:#1c1f3d;--tx:#eceefc;--mu:#9aa0c8;--bd:#2c305a}}
@@ -145,7 +147,15 @@ if(location.hash.startsWith('#join-')){joinCode=location.hash.slice(6).toUpperCa
 const dr=ls.g('draft');if(dr){try{draft=fixCfg(JSON.parse(dr))}catch(e){}}
 render(1);
 const lim=setTimeout(()=>{},10000);
-if(window.claude&&claude.use)Promise.all([claude.use('db'),claude.use('user')]).then(async([d,u])=>{clearTimeout(lim);if(!d)return;db=d;if(u){try{adm=!!(await u.canEdit())}catch(e){}}
+const firebaseConfig = {
+  apiKey: "AIzaSyDDcrdoucjnYIbht-KOl-LA8UPIf5mEGIk",
+  authDomain: "class-room-cb283.firebaseapp.com",
+  projectId: "class-room-cb283",
+  storageBucket: "class-room-cb283.firebasestorage.app",
+  messagingSenderId: "93791240182",
+  appId: "1:93791240182:web:2e307fc41fa4a495e511d7",
+  measurementId: "G-RVMTLPHV7H"
+};
 $('#mode').textContent='เชื่อมต่อฐานข้อมูลแล้ว: ข้อมูลใช้ร่วมกันหลายเครื่อง';$('#mode').className='ok';
 COLS.forEach(c=>db.collection(c).onSnapshot(s=>{S[c]=s.docs.map(x=>({...x.data(),id:x.id}));render()},e=>toast('อ่านข้อมูล '+c+' ไม่ได้: '+(e.code||''))));
 db.doc('site/config').onSnapshot(s=>{if(s.exists){cfg=fixCfg({...cfg,...s.data()});render()}});render(1)}).catch(()=>{});
